@@ -1,0 +1,182 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "USA Travel Tracker";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-4 mb-4">
+                <i class="bi bi-airplane"></i> USA Travel Tracker
+            </h1>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4" id="summaryCards">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Trips</h5>
+                    <h2 id="totalTrips">-</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Total Days in USA</h5>
+                    <h2 id="totalDays">-</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">First Entry</h5>
+                    <p id="firstEntry">-</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Last Exit</h5>
+                    <p id="lastExit">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEntryModal">
+                <i class="bi bi-plus-circle"></i> Add New Entry
+            </button>
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#importModal">
+                <i class="bi bi-upload"></i> Import from Excel
+            </button>
+            <button class="btn btn-info" onclick="loadSummary()">
+                <i class="bi bi-bar-chart"></i> Refresh Summary
+            </button>
+        </div>
+    </div>
+
+    <!-- Travel Entries Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Travel History</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="travelTable">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Visa Type</th>
+                                    <th>Entry Date</th>
+                                    <th>Exit Date</th>
+                                    <th>Days in USA</th>
+                                    <th>Passport</th>
+                                    <th>I-94</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="travelTableBody">
+                                <tr>
+                                    <td colspan="8" class="text-center">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Entry Modal -->
+<div class="modal fade" id="addEntryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Travel Entry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addEntryForm">
+                    <div class="mb-3">
+                        <label for="visaType" class="form-label">Visa Type</label>
+                        <input type="text" class="form-control" id="visaType" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="entryDate" class="form-label">Entry Date</label>
+                        <input type="date" class="form-control" id="entryDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exitDate" class="form-label">Exit Date</label>
+                        <input type="date" class="form-control" id="exitDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="passportNumber" class="form-label">Passport Number</label>
+                        <input type="text" class="form-control" id="passportNumber">
+                    </div>
+                    <div class="mb-3">
+                        <label for="i94Number" class="form-label">I-94 Number</label>
+                        <input type="text" class="form-control" id="i94Number">
+                    </div>
+                    <div class="mb-3">
+                        <label for="i797Number" class="form-label">I-797 Number</label>
+                        <input type="text" class="form-control" id="i797Number">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="addEntry()">Save Entry</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Import from Excel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="importForm">
+                    <div class="mb-3">
+                        <label for="excelFile" class="form-label">Select Excel File (.xlsx)</label>
+                        <input type="file" class="form-control" id="excelFile" accept=".xlsx" required>
+                    </div>
+                    <div class="alert alert-info">
+                        <small>The Excel file should contain columns: No, Visa Type, Entry Date, Exit Date, Passport, I797, I94, Days Inside US, Year</small>
+                    </div>
+                </form>
+                <div id="importProgress" class="d-none">
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
+                    </div>
+                    <p class="text-center mt-2">Importing...</p>
+                </div>
+                <div id="importResult" class="d-none"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="importExcel()" id="importBtn">Import</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/travel-tracker.js"></script>
+}
